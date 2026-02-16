@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- 适配iPhone 13的屏幕尺寸 -->
+    <meta name="viewport" content="width=390, initial-scale=1.0">
+    <title>给栗宝的新年祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #c01e28; /* 喜庆红背景 */
+            background-image: radial-gradient(circle at 50% 50%, #e63946 0%, #9d0208 100%);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            position: relative;
+        }
+
+        /* 烟花画布 */
+        #fireworksCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* 祝福卡片 */
+        .card {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 350px;
+            padding: 30px 25px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        /* 标题样式 */
+        .title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #ffd700; /* 金色标题 */
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        /* 祝福语样式 */
+        .message {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            text-align: left;
+            color: #fff8e1;
+        }
+
+        /* 署名样式 */
+        .signature {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            color: #ffd700;
+            margin-top: 15px;
+        }
+
+        /* 渐入动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 适配横屏 */
+        @media screen and (orientation: landscape) {
+            .card {
+                max-width: 500px;
+                padding: 20px 30px;
+            }
+            .message {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 烟花画布 -->
+    <canvas id="fireworksCanvas"></canvas>
+    
+    <!-- 祝福卡片 -->
+    <div class="card">
+        <div class="title">致最爱的栗宝 💖</div>
+        <div class="message">
+            栗宝，今天是我们在一起一周月的纪念日，也是农历新年的第一天，很感激身边可以有宝宝的陪伴，在新的一年里，愿宝宝平安喜乐，美丽依旧，青春常在。<br><br>
+            我会把与宝宝的时时刻刻珍藏在心底，在新的一岁让宝宝更加幸福、快乐。有宝宝的每一天都很甜蜜，愿我可以做你最坚强的后盾，最温柔的港湾。<br><br>
+            爱你。
+        </div>
+        <div class="signature">文超</div>
+    </div>
+
+    <script>
+        // 获取画布和上下文
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置画布尺寸为屏幕大小（适配iPhone 13）
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 烟花粒子类
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.speed = Math.random() * 3 + 1;
+                this.angle = Math.random() * Math.PI * 2;
+                this.gravity = 0.05;
+                this.vx = Math.cos(this.angle) * this.speed;
+                this.vy = Math.sin(this.angle) * this.speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.01 + 0.005;
+                this.color = color;
+                // 爱心形状的粒子分布
+                this.isHeart = Math.random() > 0.3;
+            }
+
+            update() {
+                // 模拟重力
+                this.vy += this.gravity;
+                // 更新位置
+                this.x += this.vx;
+                this.y += this.vy;
+                // 透明度衰减
+                this.alpha -= this.decay;
+                
+                // 爱心轨迹调整
+                if (this.isHeart) {
+                    this.vx *= 0.98;
+                    this.vy *= 0.98;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                
+                // 绘制爱心形状的粒子
+                if (this.isHeart) {
+                    ctx.translate(this.x, this.y);
+                    ctx.scale(0.1, 0.1);
+                    // 爱心路径
+                    ctx.moveTo(0, -5);
+                    ctx.bezierCurveTo(5, -10, 15, -5, 0, 5);
+                    ctx.bezierCurveTo(-15, -5, -5, -10, 0, -5);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                } else {
+                    // 普通圆形粒子
+                    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+        }
+
+        // 烟花类
+        class Firework {
+            constructor() {
+                // 随机生成发射点（底部）
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height;
+                // 目标点（屏幕中上部）
+                this.targetY = Math.random() * canvas.height / 2 + 50;
+                this.speed = Math.random() * 5 + 3;
+                this.color = `rgb(${255}, ${Math.floor(Math.random() * 150 + 100)}, ${Math.floor(Math.random() * 100)})`;
+                this.exploded = false;
+                this.particles = [];
+            }
+
+            update() {
+                if (!this.exploded) {
+                    // 上升阶段
+                    this.y -= this.speed;
+                    
+                    // 到达目标点后爆炸
+                    if (this.y <= this.targetY) {
+                        this.explode();
+                        this.exploded = true;
+                    }
+                } else {
+                    // 更新粒子
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        p.update();
+                        
+                        // 移除透明度为0的粒子
+                        if (p.alpha <= 0) {
+                            this.particles.splice(i, 1);
+                        }
+                    }
+                }
+            }
+
+            explode() {
+                // 生成爆炸粒子（爱心为主）
+                const particleCount = 150;
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push(new Particle(this.x, this.y, this.color));
+                }
+            }
+
+            draw() {
+                if (!this.exploded) {
+                    // 绘制上升的烟花轨迹
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, canvas.height);
+                    ctx.lineTo(this.x, this.y);
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // 绘制烟花头
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                } else {
+                    // 绘制爆炸后的粒子
+                    this.particles.forEach(p => p.draw());
+                }
+            }
+        }
+
+        // 烟花数组
+        let fireworks = [];
+
+        // 动画循环
+        function animate() {
+            // 半透明背景，实现拖影效果
+            ctx.fillStyle = 'rgba(192, 30, 40, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 随机生成新烟花
+            if (Math.random() < 0.05) {
+                fireworks.push(new Firework());
+            }
+            
+            // 更新和绘制所有烟花
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const fw = fireworks[i];
+                fw.update();
+                fw.draw();
+                
+                // 移除爆炸完的烟花
+                if (fw.exploded && fw.particles.length === 0) {
+                    fireworks.splice(i, 1);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+
+        // 启动动画
+        animate();
+
+        // 触摸/点击效果：点击屏幕额外生成烟花
+        canvas.addEventListener('click', (e) => {
+            const fw = new Firework();
+            fw.x = e.clientX;
+            fw.y = canvas.height;
+            fw.targetY = e.clientY;
+            fireworks.push(fw);
+        });
+    </script>
+</body>
+</html>
